@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  fridge-app:
+    build: .
+    container_name: fridge_survival_guide
+    ports:
+      - "8501:8501"
+    volumes:
+      # Montar modelos entrenados (no se incluyen en la imagen)
+      - ./models:/app/models
+      # Montar recetas procesadas
+      - ./data/processed:/app/data/processed
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped

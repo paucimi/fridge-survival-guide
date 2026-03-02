@@ -1,0 +1,68 @@
+# ─────────────────────────────────────────────
+# Python
+# ─────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# ─────────────────────────────────────────────
+# Jupyter
+# ─────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ─────────────────────────────────────────────
+# Datos (demasiado grandes para git)
+# ─────────────────────────────────────────────
+data/raw/
+data/yolo_foodseg/
+data/augmented/
+
+# Sí subimos las recetas procesadas (pequeño)
+!data/processed/recipes_clean.json
+
+# ─────────────────────────────────────────────
+# Modelos entrenados (binarios grandes)
+# ─────────────────────────────────────────────
+models/*.pt
+models/runs/
+
+# Sí subimos el modelo final si es pequeño (<100MB)
+# Descomenta si quieres incluirlo:
+# !models/yolov8_foodseg.pt
+
+# ─────────────────────────────────────────────
+# Logs y outputs temporales
+# ─────────────────────────────────────────────
+logs/
+*.log
+runs/
+
+# ─────────────────────────────────────────────
+# Sistema operativo
+# ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─────────────────────────────────────────────
+# IDEs
+# ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ─────────────────────────────────────────────
+# Variables de entorno
+# ─────────────────────────────────────────────
+.env
+.env.local
+secrets.json
