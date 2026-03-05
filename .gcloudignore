@@ -1,0 +1,31 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+env
+*.egg-info
+
+# Datos grandes (no necesarios en Docker)
+data/
+notebooks/
+kaggle/
+logs/
+runs/
+
+# Modelos (se descargan desde GCS en runtime)
+models/
+*.pt
+
+# Secretos y configs locales
+.env
+.env.local
+secrets.json
+sa-key.json
+.gcs_bucket_name
+
+# Docker y CI (no necesarios en el build context)
+docker-compose.yml
+setup_gcloud.sh

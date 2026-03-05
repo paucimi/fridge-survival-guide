@@ -1,1 +1,0 @@
-/mnt/c/Users/pauci/Desktop/fridge_project/fridge_survival_guide/app
