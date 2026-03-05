@@ -18,7 +18,7 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 COPY app/         ./app/
 COPY vision/      ./vision/
 COPY recommender/ ./recommender/
-COPY data/        ./data/
+RUN mkdir -p data/processed data/raw/recipes
 
 RUN mkdir -p models logs data/processed data/raw/recipes
 
