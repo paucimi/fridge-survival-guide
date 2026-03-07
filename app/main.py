@@ -10,6 +10,26 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import streamlit as st
+from pathlib import Path
+
+def _download_model_from_gcs():
+    model_path = Path("models/yolov8_foodseg.pt")
+    if model_path.exists():
+        return
+    import os
+    bucket_name = os.environ.get("GCS_BUCKET", "fridge-models-fridge-survival-guide")
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        from google.cloud import storage
+        client = storage.Client()
+        blob = client.bucket(bucket_name).blob("yolov8_foodseg.pt")
+        blob.download_to_filename(str(model_path))
+        print(f"Modelo descargado de gs://{bucket_name}/yolov8_foodseg.pt")
+    except Exception as e:
+        print(f"No se pudo descargar modelo de GCS: {e}")
+
+_download_model_from_gcs()
+
 from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 import time
