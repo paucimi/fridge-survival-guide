@@ -336,13 +336,13 @@ with tab1:
                     show_masks = st.toggle("🎭 Mostrar máscaras de segmentación", value=True)
                     if show_masks:
                         masked_img = overlay_masks(image, st.session_state["detections"])
-                        st.image(masked_img, caption="Tu foto (con máscaras)", use_container_width=True)
+                        st.image(masked_img, caption="Tu foto (con máscaras)", use_column_width=True)
                     else:
-                        st.image(image, caption="Tu foto", use_container_width=True)
+                        st.image(image, caption="Tu foto", use_column_width=True)
                 else:
-                    st.image(image, caption="Tu foto", use_container_width=True)
+                    st.image(image, caption="Tu foto", use_column_width=True)
             else:
-                st.image(image, caption="Tu foto", use_container_width=True)
+                st.image(image, caption="Tu foto", use_column_width=True)
 
             btn_label = "🤖 Analizar con Gemini" if use_gemini else "🔍 Detectar con YOLOv8"
             if st.button(btn_label, type="primary"):
