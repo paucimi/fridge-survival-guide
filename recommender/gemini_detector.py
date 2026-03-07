@@ -83,32 +83,30 @@ class GeminiDetector:
     # ── Inicialización del cliente directo ──────────────────────────────────
     def _init_direct_client(self):
         """
-        Inicializa cliente Gemini directo usando google-genai + Vertex AI.
-        Exactamente igual que el código de los compañeros.
+        Inicializa cliente Gemini: primero intenta GOOGLE_API_KEY,
+        luego Vertex AI con credenciales ADC.
         """
         try:
             from google import genai
-            import google.auth
 
+            api_key = os.environ.get("GOOGLE_API_KEY")
+            if api_key:
+                self._client = genai.Client(api_key=api_key)
+                logger.info("Cliente Gemini listo con GOOGLE_API_KEY")
+                return
+
+            import google.auth
             credentials, project_id = google.auth.default()
             location = os.environ.get("VERTEX_AI_LOCATION", "europe-west1")
-
             self._client = genai.Client(
                 vertexai=True,
                 project=project_id,
                 location=location,
                 credentials=credentials,
             )
-            logger.info(
-                f"Cliente Gemini directo listo "
-                f"(project={project_id}, location={location}, model={self.model})"
-            )
+            logger.info(f"Cliente Gemini listo via Vertex AI (project={project_id})")
         except Exception as exc:
-            logger.warning(f"No se pudo inicializar cliente Gemini directo: {exc}")
-            logger.warning(
-                "Opciones: configura GEMINI_CLOUD_FUNCTION_URL "
-                "o ejecuta 'gcloud auth application-default login'"
-            )
+            logger.warning(f"No se pudo inicializar cliente Gemini: {exc}")
 
     # ── API pública ──────────────────────────────────────────────────────────
     def detect(self, image: Image.Image) -> Dict:
