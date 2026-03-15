@@ -168,41 +168,34 @@ class GeminiDetector:
 
     # ── Modo 2: API directa (mismo código que los compañeros) ───────────────
     def _detect_via_direct_api(self, image: Image.Image) -> Dict:
-        """
-        Llama directamente a Gemini via google-genai SDK.
-        Código equivalente al hello_http() de los compañeros.
-        """
-        from google.genai import types
-
+        """Llama a Gemini via REST API directamente (sin SDK)."""
         b64 = self._image_to_base64(image)
-        image_part = types.Part.from_bytes(
-            data=base64.b64decode(b64),
-            mime_type="image/jpeg",
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"gemini-1.5-flash:generateContent?key={self._api_key}"
         )
+        payload = {
+            "contents": [{
+                "parts": [
+                    {"text": GEMINI_PROMPT},
+                    {"inline_data": {"mime_type": "image/jpeg", "data": b64}}
+                ]
+            }]
+        }
+        resp = requests.post(url, json=payload, timeout=60)
+        resp.raise_for_status()
+        text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
 
-        response = self._client.models.generate_content(
-            model=self.model,
-            contents=[GEMINI_PROMPT, image_part],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json"
-            ),
-        )
-
-        # Parsear respuesta JSON (con fallback regex por si Gemini añade texto extra)
         try:
-            data = json.loads(response.text)
+            data = json.loads(text)
         except json.JSONDecodeError:
-            match = re.search(r"\{.*\}", response.text, re.DOTALL)
+            match = re.search(r"\{.*\}", text, re.DOTALL)
             if match:
                 data = json.loads(match.group())
             else:
-                raise RuntimeError(
-                    f"Gemini no devolvió JSON válido: {response.text[:300]}"
-                )
+                raise RuntimeError(f"Gemini no devolvió JSON válido: {text[:300]}")
 
-        logger.info(
-            f"Gemini API respondió: {len(data.get('alimentos', []))} alimentos"
-        )
+        logger.info(f"Gemini REST respondió: {len(data.get('alimentos', []))} alimentos")
         return self._parse_response(data)
 
     # ── Helpers ─────────────────────────────────────────────────────────────
