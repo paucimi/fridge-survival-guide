@@ -82,33 +82,25 @@ class GeminiDetector:
 
     # ── Inicialización del cliente directo ──────────────────────────────────
     def _init_direct_client(self):
-        """
-        Inicializa cliente Gemini: primero intenta GOOGLE_API_KEY,
-        luego Vertex AI con credenciales ADC.
-        """
+        """Inicializa Gemini: primero GOOGLE_API_KEY, luego Vertex AI."""
         try:
             from google import genai
-
             api_key = os.environ.get("GOOGLE_API_KEY")
             if api_key:
                 self._client = genai.Client(api_key=api_key)
                 logger.info("Cliente Gemini listo con GOOGLE_API_KEY")
                 return
-
             import google.auth
             credentials, project_id = google.auth.default()
             location = os.environ.get("VERTEX_AI_LOCATION", "europe-west1")
             self._client = genai.Client(
-                vertexai=True,
-                project=project_id,
-                location=location,
-                credentials=credentials,
+                vertexai=True, project=project_id,
+                location=location, credentials=credentials,
             )
             logger.info(f"Cliente Gemini listo via Vertex AI (project={project_id})")
         except Exception as exc:
             logger.warning(f"No se pudo inicializar cliente Gemini: {exc}")
 
-    # ── API pública ──────────────────────────────────────────────────────────
     def detect(self, image: Image.Image) -> Dict:
         """
         Analiza una imagen y detecta ingredientes.
