@@ -1,0 +1,29 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: [build, -t, "europe-west1-docker.pkg.dev/fridge-survival-guide/fridge-repo/fridge-app:latest", .]
+    timeout: 1200s
+
+  - name: gcr.io/cloud-builders/docker
+    args: [push, "europe-west1-docker.pkg.dev/fridge-survival-guide/fridge-repo/fridge-app:latest"]
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - fridge-app
+      - --image=europe-west1-docker.pkg.dev/fridge-survival-guide/fridge-repo/fridge-app:latest
+      - --region=europe-west1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --memory=4Gi
+      - --cpu=2
+      - --timeout=300
+      - --set-env-vars=GCS_BUCKET=fridge-models-fridge-survival-guide,GOOGLE_CLOUD_PROJECT=fridge-survival-guide,VERTEX_AI_LOCATION=europe-west1
+      - --port=8501
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8
+
+timeout: 1800s
